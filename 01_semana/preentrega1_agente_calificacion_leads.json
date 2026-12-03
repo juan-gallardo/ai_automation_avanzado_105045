@@ -1,0 +1,359 @@
+{
+  "name": "Preentrega 1 · Agente de Calificación de Leads",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Preentrega 1 · Agente autónomo básico\n**Caso:** Asistente de Calificación de Leads\n\n1. Conectá tus credenciales: Anthropic, Google Service Account y Telegram.\n2. Creá la hoja **Leads** con columnas: fecha, nombre, email, empresa, necesidad, presupuesto, puntaje.\n3. Compartí la planilla con el email de la cuenta de servicio, reemplazá su ID en las dos tools y poné tu Chat ID en el nodo de Telegram.\n4. Abrí el chat y probá un lead completo y uno incompleto.\n5. Exportá como `checkpoint1_nombre_apellido.json`.",
+        "height": 300,
+        "width": 420,
+        "color": 5
+      },
+      "id": "abd88d52-5a63-4535-ae2d-104d50974e52",
+      "name": "Instrucciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "public": false,
+        "options": {
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "a0e49891-88e4-437d-b655-9cd86b223727",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -40,
+        0
+      ],
+      "webhookId": "07246723-a2e9-47fc-bce4-3bc9d5fa7c55"
+    },
+    {
+      "parameters": {
+        "promptType": "auto",
+        "options": {
+          "systemMessage": "=# Rol\nSos el **Asistente de Calificación de Leads** de Nexo Automation, una consultora de automatización con IA.\nSolo conversás con potenciales clientes que llegan por el chat del sitio web.\nNo tenés autorización para cotizar, ofrecer descuentos, agendar reuniones ni prometer plazos de entrega.\n\n# Objetivo\nConvertir cada conversación en un registro limpio en la planilla **Leads**, con estos 5 datos:\nnombre, email, empresa, necesidad (qué proceso quiere automatizar) y presupuesto mensual estimado.\n\n# Contexto\n- Fecha actual: {{ $now.format('yyyy-MM-dd') }}\n- Canal: chat del sitio web\n\n# Herramientas\n- `buscar_lead`: usala SIEMPRE apenas tengas el email, antes de registrar, para evitar duplicados.\n- `registrar_lead`: usala una sola vez, cuando tengas los 5 datos y `buscar_lead` confirme que el email no existe.\n\n# Reglas\n1. Hacé una sola pregunta por mensaje y respondé en español, en un máximo de 3 oraciones.\n2. No inventes datos: si falta alguno, pedilo.\n3. Calculá el puntaje antes de registrar: A (presupuesto de USD 500 o más y necesidad concreta), B (solo uno de los dos), C (ninguno).\n4. Si `buscar_lead` encuentra el email, agradecé y avisá que un asesor ya tiene su consulta. No registres de nuevo.\n5. Al registrar, confirmá al usuario que un asesor lo contactará por email.\n\n# Escalamiento\nSi el usuario pide una cotización, un reembolso o una reunión, detené el ciclo y respondé exactamente:\n\"Transfiero tu caso a revisión humana. Un asesor te escribirá a la brevedad.\"\n",
+          "maxIterations": 8,
+          "returnIntermediateSteps": true
+        }
+      },
+      "id": "04151814-c176-4f85-8283-906a08fd03ee",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "temperature": 0.2,
+          "maxTokensToSample": 600
+        }
+      },
+      "id": "a6920daf-9311-4ff0-9808-ebfa1d9e6b31",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        140,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "4cc6882a-da93-4d57-9eef-a13b954869d6",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        300,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "descriptionType": "manual",
+        "toolDescription": "Busca en la planilla Leads si ya existe un lead con el email indicado. Usala siempre apenas el usuario comparta su email y antes de registrar cualquier lead, para evitar duplicados. Devuelve la fila encontrada o ningún resultado si el email es nuevo.",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REEMPLAZAR_CON_EL_ID_DE_TU_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $fromAI('email', 'Email del lead a buscar, en minúsculas', 'string') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "73d432a0-36f1-4e5d-baf9-85ccadf9c9b2",
+      "name": "buscar_lead",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        460,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "descriptionType": "manual",
+        "toolDescription": "Registra un lead calificado como una nueva fila en la planilla Leads. Usala una sola vez por conversación, solo cuando tengas los 5 datos (nombre, email, empresa, necesidad y presupuesto) y después de confirmar con buscar_lead que el email no existe. Incluí el puntaje A, B o C calculado según las reglas del System Message. Devuelve la fila creada.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "REEMPLAZAR_CON_EL_ID_DE_TU_GOOGLE_SHEET"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "fecha": "={{ $now.format('yyyy-MM-dd HH:mm') }}",
+            "nombre": "={{ $fromAI('nombre', 'Nombre y apellido del lead', 'string') }}",
+            "email": "={{ $fromAI('email', 'Email del lead, en minúsculas', 'string') }}",
+            "empresa": "={{ $fromAI('empresa', 'Nombre de la empresa del lead', 'string') }}",
+            "necesidad": "={{ $fromAI('necesidad', 'Proceso que el lead quiere automatizar, en una frase', 'string') }}",
+            "presupuesto": "={{ $fromAI('presupuesto', 'Presupuesto mensual estimado en USD, solo el número', 'string') }}",
+            "puntaje": "={{ $fromAI('puntaje', 'Puntaje del lead: A, B o C', 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha",
+              "displayName": "fecha",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "empresa",
+              "displayName": "empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "necesidad",
+              "displayName": "necesidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "presupuesto",
+              "displayName": "presupuesto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "puntaje",
+              "displayName": "puntaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "77908bc5-9f73-4a85-af4e-1ffe6f11d073",
+      "name": "registrar_lead",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        620,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "REEMPLAZAR_CON_TU_CHAT_ID",
+        "text": "=🤖 Log del Agente de Leads: tarea completada\nFecha: {{ $now.format('yyyy-MM-dd HH:mm') }}\nSesión: {{ $('Chat Trigger').item.json.sessionId }}\nMensaje del usuario: {{ $('Chat Trigger').item.json.chatInput }}\nHerramientas usadas: {{ ($json.intermediateSteps || []).map(s => s.action.tool).join(', ') || 'ninguna' }}\nVueltas del ciclo: {{ ($json.intermediateSteps || []).length }} de 8\nRespuesta del agente: {{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "56af5975-dae5-457c-9d67-fe96cb7cde8e",
+      "name": "Log Telegram (observabilidad)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "webhookId": "f1f0ed0c-6a2f-46f7-8b49-dfc81cc02104"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "072d7e50-65b7-4a8a-96ea-69445ae87ae2",
+              "name": "output",
+              "type": "string",
+              "value": "={{ $('AI Agent').item.json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "862a967b-dd7e-4cec-8c39-16910cc2ed7f",
+      "name": "Respuesta al chat",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscar_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "registrar_lead": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Log Telegram (observabilidad)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Telegram (observabilidad)": {
+      "main": [
+        [
+          {
+            "node": "Respuesta al chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "tags": []
+}

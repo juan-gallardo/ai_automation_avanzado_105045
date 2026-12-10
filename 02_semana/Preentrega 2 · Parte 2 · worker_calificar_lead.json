@@ -1,0 +1,511 @@
+{
+  "name": "Preentrega 2 · Parte 2 · worker_calificar_lead",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Preentrega 2 · Parte 2 · worker_calificar_lead\nWorker 1 de la Pre-entrega 2.\n\n**Entrada (contrato):** nombre, email, empresa, necesidad, presupuesto.\n**Salida:** `{\"status\":\"success\",\"data\":{\"resultado\":\"registrado\" o \"duplicado\",\"puntaje\":\"A\"}}` o `{\"status\":\"error\",\"message\":\"...\"}`.\n\n**Antes de usar:**\n1. Asigná tu credencial de Google Sheets (service account) en los 2 nodos de Sheets.\n2. Reemplazá `REEMPLAZAR_CON_EL_ID_DE_TU_GOOGLE_SHEET` por el ID de tu planilla Leads en esos 2 nodos.\n3. Guardá el workflow.\n\n**Puntaje:** A si presupuesto >= 500 USD y necesidad concreta, B si cumple solo uno, C si no cumple ninguno.",
+        "height": 412,
+        "width": 700,
+        "color": 7
+      },
+      "id": "76b48885-893a-420a-b246-861d7ea1c4ac",
+      "name": "Instrucciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "nombre"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "empresa"
+            },
+            {
+              "name": "necesidad"
+            },
+            {
+              "name": "presupuesto"
+            }
+          ]
+        }
+      },
+      "id": "554390be-1808-487b-8129-2f819946cf55",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        288,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nconst req = ['nombre', 'email', 'empresa', 'necesidad', 'presupuesto'];\nconst falta = req.filter(k => e[k] === undefined || e[k] === null || String(e[k]).trim() === '');\nif (falta.length) throw new Error('Faltan campos obligatorios: ' + falta.join(', '));\nreturn [{ json: {\n  nombre: String(e.nombre).trim(),\n  email: String(e.email).trim().toLowerCase(),\n  empresa: String(e.empresa).trim(),\n  necesidad: String(e.necesidad).trim(),\n  presupuesto: String(e.presupuesto).trim()\n} }];"
+      },
+      "id": "632e06da-7dba-4f43-bc15-be8cb40cce4c",
+      "name": "Validar entrada",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        512,
+        320
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1ghbQtd6ntazvFZ7yorJ9y7C9nzjJNpsGTXfGsJGNhc8",
+          "mode": "list",
+          "cachedResultName": "Semana 1 - Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ghbQtd6ntazvFZ7yorJ9y7C9nzjJNpsGTXfGsJGNhc8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "email",
+              "lookupValue": "={{ $json.email }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "be838a20-f3aa-421e-ad0c-641e24527820",
+      "name": "Buscar lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        736,
+        256
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PrsuA42g7iDcqGjJ",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "id": "18d4db47-a50e-426e-93f8-bbba7770d2a2",
+      "name": "Limitar a 1",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        960,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "66836886-a260-cd0b-7b45-145c1a81682c",
+              "leftValue": "={{ !!$json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f6d333e7-f893-4268-b867-62fcfec0da0e",
+      "name": "¿Ya existe?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1184,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1c2442f9-298c-b3a5-70cc-ec313571810a",
+              "name": "status",
+              "type": "string",
+              "value": "success"
+            },
+            {
+              "id": "1a358ca0-0d75-985d-99c9-4309570dc195",
+              "name": "data.resultado",
+              "type": "string",
+              "value": "duplicado"
+            },
+            {
+              "id": "895fd7b3-26b9-4c7f-9118-bb16000f49c8",
+              "name": "data.puntaje",
+              "type": "string",
+              "value": "={{ $json.puntaje }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "f3f07c89-ede0-4b00-a1b7-88641cf8b7c9",
+      "name": "Contrato duplicado",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1408,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $('Validar entrada').first().json;\nconst p = parseFloat(String(e.presupuesto).replace(/[^0-9.]/g, ''));\nconst presupuestoOk = !isNaN(p) && p >= 500;\nconst necesidadOk = e.necesidad.length >= 10;\nconst puntaje = presupuestoOk && necesidadOk ? 'A' : (presupuestoOk || necesidadOk ? 'B' : 'C');\nreturn [{ json: { ...e, puntaje } }];"
+      },
+      "id": "2465f145-5fae-4113-97d9-64ce96310f44",
+      "name": "Calcular puntaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1408,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ghbQtd6ntazvFZ7yorJ9y7C9nzjJNpsGTXfGsJGNhc8",
+          "mode": "list",
+          "cachedResultName": "Semana 1 - Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ghbQtd6ntazvFZ7yorJ9y7C9nzjJNpsGTXfGsJGNhc8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $json.nombre }}",
+            "email": "={{ $json.email }}",
+            "empresa": "={{ $json.empresa }}",
+            "necesidad": "={{ $json.necesidad }}",
+            "presupuesto": "={{ $json.presupuesto }}",
+            "puntaje": "={{ $json.puntaje }}",
+            "fecha ": "={{ $now.format('yyyy-MM-dd HH:mm') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "fecha ",
+              "displayName": "fecha ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "empresa",
+              "displayName": "empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "necesidad",
+              "displayName": "necesidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "presupuesto",
+              "displayName": "presupuesto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "puntaje",
+              "displayName": "puntaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "6fb72398-902f-4f29-8166-22dd8c1cf1c5",
+      "name": "Registrar lead",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1632,
+        272
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PrsuA42g7iDcqGjJ",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9a2ef80f-58ee-8571-f499-8d7c4093f6de",
+              "name": "status",
+              "type": "string",
+              "value": "success"
+            },
+            {
+              "id": "1d87cec3-1f72-96ab-7961-fd925d39d0a8",
+              "name": "data.resultado",
+              "type": "string",
+              "value": "registrado"
+            },
+            {
+              "id": "fa529ba3-fe3b-fada-7cf2-0724d953ee26",
+              "name": "data.puntaje",
+              "type": "string",
+              "value": "={{ $('Calcular puntaje').first().json.puntaje }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "9e11cd05-7f0a-4468-9812-459618129840",
+      "name": "Contrato éxito",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1856,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bfeaa155-1a28-f7b3-24e4-e25a15fc899e",
+              "name": "status",
+              "type": "string",
+              "value": "error"
+            },
+            {
+              "id": "7a86f7a2-43c7-1b9a-bd87-a86557b6fb7e",
+              "name": "message",
+              "type": "string",
+              "value": "=worker_calificar_lead: {{ ($json.error && ($json.error.message || $json.error)) || 'Error desconocido' }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "8ee764c7-6a4a-4042-aad7-c431ce4c9f2a",
+      "name": "Contrato error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1856,
+        464
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Validar entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar entrada": {
+      "main": [
+        [
+          {
+            "node": "Buscar lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar lead": {
+      "main": [
+        [
+          {
+            "node": "Limitar a 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limitar a 1": {
+      "main": [
+        [
+          {
+            "node": "¿Ya existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Ya existe?": {
+      "main": [
+        [
+          {
+            "node": "Contrato duplicado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Calcular puntaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calcular puntaje": {
+      "main": [
+        [
+          {
+            "node": "Registrar lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar lead": {
+      "main": [
+        [
+          {
+            "node": "Contrato éxito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3ab68b5c-9a5f-4057-a050-f09b5ebef345",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0fb16a3e638e52ba17475c3e5f79c7deb48c976cfc3a2defb04cb82d80ad30e9"
+  },
+  "nodeGroups": [],
+  "id": "5FcTILvYHsjmHoh0",
+  "tags": []
+}

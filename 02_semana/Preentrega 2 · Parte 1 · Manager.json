@@ -1,0 +1,911 @@
+{
+  "name": "Preentrega 2 · Parte 1 · Manager",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Preentrega 2 · Parte 1 · Manager\nClasifica el mensaje con una taxonomía cerrada, extrae los campos y delega en un Worker (sub-workflow).\n\n**Antes de usar:**\n1. Importá y guardá primero los dos Workers.\n2. Asigná tu credencial de Anthropic al nodo Anthropic Chat Model.\n3. En cada nodo Execute Workflow elegí el Worker que corresponde (o pegá su ID, que está en la URL del Worker).\n4. Verificá que **Wait For Sub-Workflow Completion** esté activada en los dos.\n\n**Taxonomía:** CALIFICAR_LEAD, REDACTAR_SEGUIMIENTO, ESCALAR_HUMANO. Cualquier otra salida va por el Fallback hacia revisión humana.",
+        "height": 372,
+        "width": 700,
+        "color": 7
+      },
+      "id": "cda4ea4f-213b-4eae-8cc4-4e093fe23ffd",
+      "name": "Instrucciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -240,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c667936a-288a-4599-b8ec-8ad135a6b364",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        64,
+        496
+      ],
+      "webhookId": "d23f0824-128b-2f33-0c5c-7fd0a6a3a450"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "# Rol\nSos el router de un sistema multi-agente de Nexo Automation. Decidís a quién derivar el mensaje y extraés datos. No ejecutás acciones.\n\n# Taxonomía cerrada (campo \"intencion\")\n- CALIFICAR_LEAD: un potencial cliente cuenta qué quiere automatizar y deja sus datos.\n- REDACTAR_SEGUIMIENTO: piden redactar un email o mensaje de seguimiento para un lead.\n- ESCALAR_HUMANO: piden cotización, reembolso o reunión, o el mensaje es ambiguo, ofensivo o fuera de alcance.\n\n# Salida\nRespondé SOLO con un JSON válido, sin texto extra ni bloque de código, con estas claves exactas:\n{\"intencion\": \"...\", \"nombre\": null, \"email\": null, \"empresa\": null, \"necesidad\": null, \"presupuesto\": null, \"puntaje\": null}\n\n# Reglas\n1. \"intencion\" solo puede ser una de las tres etiquetas. Si dudás, elegí ESCALAR_HUMANO.\n2. Completá un campo solo si el usuario lo dijo. Si falta, dejá null. No inventes datos.\n3. \"email\" en minúsculas. \"presupuesto\": solo el número en USD, por ejemplo 800.\n4. \"necesidad\": una frase corta con el proceso que quieren automatizar.\n5. \"puntaje\" (A, B o C): solo si el usuario lo menciona de forma explícita. No lo calcules."
+        }
+      },
+      "id": "10f55eb3-851d-4e3a-bfe1-00899ff9fa65",
+      "name": "Router",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        336,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 300,
+          "temperature": 0
+        }
+      },
+      "id": "14adac43-3bcd-4ff7-ba5c-199095d8bd90",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        720
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "RhAGJT7BFSJJwXzy",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($input.first().json.output ?? '').trim();\nconst clean = raw.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\nlet d = {};\ntry { d = JSON.parse(clean); } catch (e) { d = {}; }\nconst permitidas = ['CALIFICAR_LEAD', 'REDACTAR_SEGUIMIENTO', 'ESCALAR_HUMANO'];\nconst intencion = permitidas.includes(d.intencion) ? d.intencion : 'FUERA_DE_TAXONOMIA';\nconst f = k => (d[k] === undefined || d[k] === null || d[k] === '' ? null : d[k]);\nreturn [{ json: {\n  intencion,\n  nombre: f('nombre'), email: f('email'), empresa: f('empresa'),\n  necesidad: f('necesidad'), presupuesto: f('presupuesto'), puntaje: f('puntaje'),\n  sessionId: $('Chat Trigger').first().json.sessionId\n} }];"
+      },
+      "id": "f6a6800b-aaf0-4030-a763-cc91a2faf9e6",
+      "name": "Parsear router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "90c192cf-d3ac-94af-0f21-ddb66cad4a26",
+                    "leftValue": "={{ $json.intencion }}",
+                    "rightValue": "CALIFICAR_LEAD",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CALIFICAR_LEAD"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a170b338-3926-3059-f28c-105d1fb17c23",
+                    "leftValue": "={{ $json.intencion }}",
+                    "rightValue": "REDACTAR_SEGUIMIENTO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "REDACTAR_SEGUIMIENTO"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0fd630f1-f29d-0da9-953f-48f1a09f76b5",
+                    "leftValue": "={{ $json.intencion }}",
+                    "rightValue": "ESCALAR_HUMANO",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ESCALAR_HUMANO"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "FALLBACK_HUMANO"
+        }
+      },
+      "id": "8176edfc-b987-437a-8139-52d785816ac2",
+      "name": "Ruteo",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        848,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8e81973e-0bec-d7b0-3898-d190f9ebdacc",
+              "name": "nombre",
+              "type": "string",
+              "value": "={{ $json.nombre }}"
+            },
+            {
+              "id": "6b4cb242-4a23-d596-2217-beaddbc496cb",
+              "name": "email",
+              "type": "string",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "id": "92276658-1e27-a1c0-8a6a-63ec24ede6a4",
+              "name": "empresa",
+              "type": "string",
+              "value": "={{ $json.empresa }}"
+            },
+            {
+              "id": "ae97ba94-d0ed-a82f-8f6d-05584ef8aa38",
+              "name": "necesidad",
+              "type": "string",
+              "value": "={{ $json.necesidad }}"
+            },
+            {
+              "id": "923a7369-94e3-bf91-1a61-dbe22e44158b",
+              "name": "presupuesto",
+              "type": "string",
+              "value": "={{ $json.presupuesto }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "ddaed79a-3b87-4360-b34a-21f155085a01",
+      "name": "Contrato Worker 1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "5FcTILvYHsjmHoh0",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/5FcTILvYHsjmHoh0",
+          "cachedResultName": "Preentrega 2 · Parte 2 · worker_calificar_lead"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $json.nombre }}",
+            "email": "={{ $json.email }}",
+            "empresa": "={{ $json.empresa }}",
+            "necesidad": "={{ $json.necesidad }}",
+            "presupuesto": "={{ $json.presupuesto }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "empresa",
+              "displayName": "empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "necesidad",
+              "displayName": "necesidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "presupuesto",
+              "displayName": "presupuesto",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "d429762b-8360-4610-ba0d-64a7d304f982",
+      "name": "Llamar worker_calificar_lead",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1328,
+        304
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7f150524-34b9-b5df-9e77-69b10f4205b4",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bdcc2469-0f62-4e72-be17-50f7cffa16f8",
+      "name": "¿Worker 1 OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ec66a787-95e7-61d1-7731-af10506bf2ef",
+              "name": "output",
+              "type": "string",
+              "value": "={{ $json.data.resultado === 'duplicado' ? 'Ya tenemos una consulta registrada con ese email. Un asesor te escribirá a la brevedad.' : 'Listo, registramos tu consulta con puntaje ' + $json.data.puntaje + '. Un asesor te contactará por email.' }}"
+            },
+            {
+              "id": "3f98e277-4cbd-87ad-5c90-a9587403e430",
+              "name": "traza.intencion",
+              "type": "string",
+              "value": "={{ $('Parsear router').first().json.intencion }}"
+            },
+            {
+              "id": "c7a2ea20-b2f1-4c94-2e05-319acb5c7427",
+              "name": "traza.worker",
+              "type": "string",
+              "value": "worker_calificar_lead"
+            },
+            {
+              "id": "4cdd2055-930d-6eaf-14f4-733f3e7d1bfb",
+              "name": "traza.status",
+              "type": "string",
+              "value": "success"
+            },
+            {
+              "id": "57ee05cd-e009-02c7-7ebf-f20686734721",
+              "name": "traza.resultado",
+              "type": "string",
+              "value": "={{ $json.data.resultado }}"
+            },
+            {
+              "id": "9be4bcfc-49b6-4a08-72e6-cc3ababced20",
+              "name": "traza.sessionId",
+              "type": "string",
+              "value": "={{ $('Parsear router').first().json.sessionId }}"
+            },
+            {
+              "id": "830e07bc-1e39-8f10-12bd-4acefaecbd38",
+              "name": "traza.timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "2f9902a0-0168-4119-8898-90655b5d9586",
+      "name": "Respuesta lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1824,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6bf46c69-7d2c-af82-eeea-cbe226e87555",
+              "name": "nombre",
+              "type": "string",
+              "value": "={{ $json.nombre }}"
+            },
+            {
+              "id": "13deef86-ab10-31d0-f646-e1f40a097c97",
+              "name": "empresa",
+              "type": "string",
+              "value": "={{ $json.empresa }}"
+            },
+            {
+              "id": "ca02135e-92b1-d3f2-8ede-0d7ac3baea9e",
+              "name": "necesidad",
+              "type": "string",
+              "value": "={{ $json.necesidad }}"
+            },
+            {
+              "id": "57124242-5051-c1cc-d17f-9acae01f5057",
+              "name": "puntaje",
+              "type": "string",
+              "value": "={{ $json.puntaje }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "4d5a676e-a13b-458b-abf2-ac8cbb6d5536",
+      "name": "Contrato Worker 2",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        496
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "Hu547OSfrIJPHGk2",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/Hu547OSfrIJPHGk2",
+          "cachedResultName": "Preentrega 2 · Parte 3 · worker_redactar_seguimiento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $json.nombre }}",
+            "empresa": "={{ $json.empresa }}",
+            "necesidad": "={{ $json.necesidad }}",
+            "puntaje": "={{ $json.puntaje }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "empresa",
+              "displayName": "empresa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "necesidad",
+              "displayName": "necesidad",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            },
+            {
+              "id": "puntaje",
+              "displayName": "puntaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string"
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "c7f4c800-099f-4803-aa49-5373e7b176fc",
+      "name": "Llamar worker_redactar_seguimiento",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1328,
+        496
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "451abd81-f1d6-9ed6-17f5-e837d70820fe",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "success",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "52280984-a011-4eff-bef4-38617cfde7d3",
+      "name": "¿Worker 2 OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1568,
+        464
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4f426dcb-b394-fb36-bb2d-420f0f88080b",
+              "name": "output",
+              "type": "string",
+              "value": "=Asunto: {{ $json.data.asunto }}\n\n{{ $json.data.cuerpo }}"
+            },
+            {
+              "id": "ae658f33-fe3b-890b-93f4-48b3a5aa3c81",
+              "name": "traza.intencion",
+              "type": "string",
+              "value": "={{ $('Parsear router').first().json.intencion }}"
+            },
+            {
+              "id": "b774eb52-48db-40af-7215-8370d269a9a5",
+              "name": "traza.worker",
+              "type": "string",
+              "value": "worker_redactar_seguimiento"
+            },
+            {
+              "id": "58d5563d-ab2c-d31e-e315-128862c33a4f",
+              "name": "traza.status",
+              "type": "string",
+              "value": "success"
+            },
+            {
+              "id": "5affb229-7631-a992-f0ce-583505c6af07",
+              "name": "traza.sessionId",
+              "type": "string",
+              "value": "={{ $('Parsear router').first().json.sessionId }}"
+            },
+            {
+              "id": "7e62aa0a-1df9-fd78-9c65-39382b0537e6",
+              "name": "traza.timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "c9b10117-3464-4aac-9c76-6621a8a4126e",
+      "name": "Respuesta seguimiento",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1824,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "65dc9f50-3f63-af83-bd05-61e6211c70cf",
+              "name": "output",
+              "type": "string",
+              "value": "No pudimos completar tu solicitud de forma automática. Transfiero tu caso a revisión humana. Un asesor te escribirá a la brevedad."
+            },
+            {
+              "id": "7f1b103c-df15-82b0-eab4-77d26415479c",
+              "name": "traza.intencion",
+              "type": "string",
+              "value": "={{ $('Parsear router').first().json.intencion }}"
+            },
+            {
+              "id": "66d22876-72fd-f202-2a96-fb1a14a0f9e7",
+              "name": "traza.status",
+              "type": "string",
+              "value": "error"
+            },
+            {
+              "id": "230d977e-e225-7159-4720-771f8ca81811",
+              "name": "traza.motivo",
+              "type": "string",
+              "value": "={{ $json.message || ($json.error && ($json.error.message || $json.error)) || 'Falla del Worker' }}"
+            },
+            {
+              "id": "8cdb305f-dd2e-1609-6e36-aab0d1bc52d9",
+              "name": "traza.sessionId",
+              "type": "string",
+              "value": "={{ $('Parsear router').first().json.sessionId }}"
+            },
+            {
+              "id": "fc891b4a-6a50-df4d-b4d6-6a3a47469a4d",
+              "name": "traza.timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "7d4c1752-ab7e-49c4-be0f-4c8771f44283",
+      "name": "Escalar por error de Worker",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1824,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "153e7c2a-26a2-c0bd-3b12-87fff52ddf5d",
+              "name": "output",
+              "type": "string",
+              "value": "Transfiero tu caso a revisión humana. Un asesor te escribirá a la brevedad."
+            },
+            {
+              "id": "a8948c89-3b61-8676-26bb-7dbd2d1c9af0",
+              "name": "traza.intencion",
+              "type": "string",
+              "value": "={{ $json.intencion }}"
+            },
+            {
+              "id": "d4c28c2e-7c26-847f-0316-909e3bbbe9ea",
+              "name": "traza.status",
+              "type": "string",
+              "value": "escalado"
+            },
+            {
+              "id": "482c9cbc-4343-5cc5-2eae-05cf96d0cc5f",
+              "name": "traza.motivo",
+              "type": "string",
+              "value": "={{ $json.intencion === 'ESCALAR_HUMANO' ? 'Escalamiento solicitado' : 'Salida fuera de la taxonomía (fallback)' }}"
+            },
+            {
+              "id": "88daf401-6b40-13ef-254b-0c4e010c4759",
+              "name": "traza.sessionId",
+              "type": "string",
+              "value": "={{ $json.sessionId }}"
+            },
+            {
+              "id": "519088f5-90fb-bd11-9c1c-aaf75e8766ed",
+              "name": "traza.timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "ce48e703-9155-4126-b7b1-d11c1947a527",
+      "name": "Escalar a humano",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1088,
+        752
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Router",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Router": {
+      "main": [
+        [
+          {
+            "node": "Parsear router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear router": {
+      "main": [
+        [
+          {
+            "node": "Ruteo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ruteo": {
+      "main": [
+        [
+          {
+            "node": "Contrato Worker 1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato Worker 2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalar a humano",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalar a humano",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrato Worker 1": {
+      "main": [
+        [
+          {
+            "node": "Llamar worker_calificar_lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar worker_calificar_lead": {
+      "main": [
+        [
+          {
+            "node": "¿Worker 1 OK?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalar por error de Worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Worker 1 OK?": {
+      "main": [
+        [
+          {
+            "node": "Respuesta lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalar por error de Worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contrato Worker 2": {
+      "main": [
+        [
+          {
+            "node": "Llamar worker_redactar_seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Llamar worker_redactar_seguimiento": {
+      "main": [
+        [
+          {
+            "node": "¿Worker 2 OK?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalar por error de Worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Worker 2 OK?": {
+      "main": [
+        [
+          {
+            "node": "Respuesta seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Escalar por error de Worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "71d5268d-cd61-4ad0-8c49-1e1622c8cce3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0fb16a3e638e52ba17475c3e5f79c7deb48c976cfc3a2defb04cb82d80ad30e9"
+  },
+  "nodeGroups": [],
+  "id": "urkuY3OMwf0wyKy5",
+  "tags": []
+}

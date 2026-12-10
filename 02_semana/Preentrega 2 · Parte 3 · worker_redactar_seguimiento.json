@@ -1,0 +1,256 @@
+{
+  "name": "Preentrega 2 · Parte 3 · worker_redactar_seguimiento",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Preentrega 2 · Parte 3 · worker_redactar_seguimiento\nWorker 2 de la Pre-entrega 2. Redacta el email de seguimiento; no lo envía.\n\n**Entrada (contrato):** nombre, empresa, necesidad, puntaje.\n**Salida:** `{\"status\":\"success\",\"data\":{\"asunto\":\"...\",\"cuerpo\":\"...\"}}` o `{\"status\":\"error\",\"message\":\"...\"}`.\n\n**Antes de usar:** asigná tu credencial de Anthropic al nodo Anthropic Chat Model y guardá el workflow.",
+        "height": 256,
+        "width": 700,
+        "color": 7
+      },
+      "id": "fc5bc75e-03d0-4693-a360-ded3c6c85bd2",
+      "name": "Instrucciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        -32
+      ]
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "nombre"
+            },
+            {
+              "name": "empresa"
+            },
+            {
+              "name": "necesidad"
+            },
+            {
+              "name": "puntaje"
+            }
+          ]
+        }
+      },
+      "id": "ac451722-f5cd-4225-8137-2c410cbd03c3",
+      "name": "Entrada",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Datos del lead:\n- Nombre: {{ $json.nombre }}\n- Empresa: {{ $json.empresa }}\n- Necesidad: {{ $json.necesidad }}\n- Puntaje: {{ $json.puntaje }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Sos redactor comercial de Nexo Automation, una consultora de automatización con IA.\nEscribí un email de seguimiento para el lead que te pasan.\n\nReglas:\n1. Español rioplatense, tono cercano y profesional. El cuerpo, de 60 a 100 palabras.\n2. Mencioná su necesidad con tus palabras. No inventes datos.\n3. No cotices, no ofrezcas descuentos ni prometas plazos.\n4. Cerrá invitando a responder el email y firmá como \"Equipo Nexo Automation\".\n5. Respondé SOLO con un JSON válido, sin texto extra ni bloque de código, con esta forma exacta:\n{\"asunto\": \"...\", \"cuerpo\": \"...\"}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "id": "9e57805a-0aa3-42e1-b5fb-e934244e8a73",
+      "name": "Redactar email",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        336,
+        304
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-haiku-5-5",
+          "cachedResultName": "Claude Haiku 5.5"
+        },
+        "options": {
+          "maxTokensToSample": 500,
+          "temperature": 0.4
+        }
+      },
+      "id": "2244f55b-f609-4da6-9dbd-14fef744f390",
+      "name": "Anthropic Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        528
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "RhAGJT7BFSJJwXzy",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = String($input.first().json.text ?? '').trim();\nconst clean = raw.replace(/^```(?:json)?/i, '').replace(/```$/, '').trim();\nconst d = JSON.parse(clean);\nif (!d.asunto || !d.cuerpo) throw new Error('La respuesta del modelo no trae asunto y cuerpo');\nreturn [{ json: { asunto: String(d.asunto), cuerpo: String(d.cuerpo) } }];"
+      },
+      "id": "8cdee0ea-da78-4e11-ad73-9f3fb47f2a38",
+      "name": "Parsear email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        240
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e883a1d4-5de0-0997-84b5-a81842d87208",
+              "name": "status",
+              "type": "string",
+              "value": "success"
+            },
+            {
+              "id": "3908f227-c59d-b916-5b0e-e76f2ac34446",
+              "name": "data.asunto",
+              "type": "string",
+              "value": "={{ $json.asunto }}"
+            },
+            {
+              "id": "80b0c08b-c770-2420-8aa4-248c8857f9a4",
+              "name": "data.cuerpo",
+              "type": "string",
+              "value": "={{ $json.cuerpo }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "28b5ac70-10d0-42de-b806-cd549e0b573d",
+      "name": "Contrato éxito",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        864,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c2216b02-fc24-1d0b-c9d4-88b1cfbf3360",
+              "name": "status",
+              "type": "string",
+              "value": "error"
+            },
+            {
+              "id": "3d4882a5-ce5b-2a92-31f5-1707da45e18a",
+              "name": "message",
+              "type": "string",
+              "value": "=worker_redactar_seguimiento: {{ ($json.error && ($json.error.message || $json.error)) || 'Error desconocido' }}"
+            }
+          ]
+        },
+        "options": {
+          "dotNotation": true
+        }
+      },
+      "id": "da928520-1a9d-444d-a82e-7213b126ae1b",
+      "name": "Contrato error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        864,
+        384
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Entrada": {
+      "main": [
+        [
+          {
+            "node": "Redactar email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redactar email": {
+      "main": [
+        [
+          {
+            "node": "Parsear email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsear email": {
+      "main": [
+        [
+          {
+            "node": "Contrato éxito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contrato error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Redactar email",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b721477a-a316-4b93-89d6-fecb1945baaf",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0fb16a3e638e52ba17475c3e5f79c7deb48c976cfc3a2defb04cb82d80ad30e9"
+  },
+  "nodeGroups": [],
+  "id": "Hu547OSfrIJPHGk2",
+  "tags": []
+}

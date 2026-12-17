@@ -1,0 +1,555 @@
+{
+  "name": "P4 · Worker 1 · CRM",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "b47c27f9-67fe-5d64-8ccc-105227ed24e1",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0b47cbca-4203-51ed-9c4d-da80463fda04",
+              "name": "trace_id",
+              "value": "={{ String($json.trace_id ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "6accc85a-fd70-539a-801f-de7810cca565",
+              "name": "hop_count",
+              "value": "={{ Number($json.hop_count || 0) + 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "51590a31-4861-54f6-929c-2eac3e08a614",
+              "name": "worker",
+              "value": "={{ String($json.worker ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "7b292d62-9dca-5a86-b089-8163fcbe0ea3",
+              "name": "from_email",
+              "value": "={{ String($json.from_email ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "b61f98ce-7566-571a-a56f-2bce4c009f92",
+              "name": "from_name",
+              "value": "={{ String($json.from_name ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "50e15f64-a181-5574-bb60-73016b150dbf",
+              "name": "subject",
+              "value": "={{ String($json.subject ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "718809fe-f8c9-5792-bb15-68777267f5a7",
+              "name": "body_text",
+              "value": "={{ String($json.body_text ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "1ebf79f1-91db-5a9e-93b8-4828f6bed11b",
+              "name": "thread_id",
+              "value": "={{ String($json.thread_id ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "c6de32ae-c0b0-5669-9a79-a7cbd4a693c1",
+              "name": "intent",
+              "value": "={{ String($json.intent ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "20668344-853c-510b-863a-6b86cc6e492c",
+              "name": "confidence",
+              "value": "={{ Number($json.confidence || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "d3d771fc-c642-52c6-a3f5-37a4ea202466",
+              "name": "urgencia",
+              "value": "={{ String($json.urgencia ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "2551a6ad-1c25-523c-94c8-7e57e40a2b1d",
+              "name": "resumen",
+              "value": "={{ String($json.resumen ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "7ca7c5b2-9491-5329-a26f-904ac181e013",
+              "name": "ruta",
+              "value": "={{ String($json.ruta ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "a9d26e39-8bac-5e17-8872-b834712aa5cd",
+              "name": "motivo_escalado",
+              "value": "={{ String($json.motivo_escalado ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "9969277d-c31a-5abc-a193-016ec68e32ce",
+              "name": "crm_status",
+              "value": "={{ String($json.crm_status ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "503d9f6e-743e-5a7d-819f-5bf28ae37f81",
+              "name": "crm_accion",
+              "value": "={{ String($json.crm_accion ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "0442c98d-37e4-5379-89bd-3c5c74d3c40e",
+              "name": "contact_id",
+              "value": "={{ String($json.contact_id ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "3ab43c14-26d2-514f-b3ca-47852161f060",
+              "name": "crm_contexto",
+              "value": "={{ String($json.crm_contexto ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "d165973d-a29b-5036-b378-41792c5ec40e",
+              "name": "draft_status",
+              "value": "={{ String($json.draft_status ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "b5c4390f-c4c0-5ec7-8312-2bc4a9e68f61",
+              "name": "draft_id",
+              "value": "={{ String($json.draft_id ?? '') }}",
+              "type": "string"
+            },
+            {
+              "id": "3550f3a4-1a95-5f36-b8b5-5297b84037c7",
+              "name": "slack_status",
+              "value": "={{ String($json.slack_status ?? '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "bc353c9e-991e-574c-a45e-5dadbee3bab1",
+      "name": "Set: Contrato de entrada",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "dde3dc3f-b366-5027-abbb-b97213c8510b",
+              "leftValue": "={{ $json.hop_count }}",
+              "rightValue": 3,
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "id": "16452d4f-45c3-59d2-8bbc-512d8d4e1926",
+      "name": "IF: ¿Hasta 3 saltos?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ ...$('Set: Contrato de entrada').first().json, crm_status: 'error', draft_status: 'error', slack_status: 'error', ruta: 'HUMANO', motivo_escalado: 'Se superó el límite de 3 saltos o el worker no existe' }) }}",
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "afeb6b5d-a978-5661-9e8b-fe9d5db004c8",
+      "name": "Set: Rechazo",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "contact",
+        "operation": "search",
+        "limit": 1,
+        "filterGroupsUi": {
+          "filterGroupsValues": [
+            {
+              "filtersUi": {
+                "filterValues": [
+                  {
+                    "propertyName": "email|string",
+                    "operator": "EQ",
+                    "value": "={{ $json.from_email }}"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "additionalFields": {
+          "properties": [
+            "email",
+            "firstname",
+            "lastname",
+            "lifecyclestage",
+            "hs_lead_status"
+          ]
+        }
+      },
+      "id": "b08cea46-06cc-5ded-9c56-2b6bf1ddae45",
+      "name": "HubSpot: Look up contacto",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        700,
+        0
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "notesInFlow": true,
+      "notes": "② evita el Error 409",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "96429d6c-8081-5657-8792-2a50a6611af8",
+                    "leftValue": "={{ $json.error || $json.trace_id ? 'si' : 'no' }}",
+                    "rightValue": "si",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Error de API"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "45b75ce0-7c6e-58ed-bb23-bb69c1254c6a",
+                    "leftValue": "={{ String($json.id || '') }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Sí, existe"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "No existe",
+          "ignoreCase": true
+        }
+      },
+      "id": "24ba939b-1104-5203-9ed1-8db8f86167d2",
+      "name": "Switch: ¿Existe en el CRM?",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        920,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $('Set: Contrato de entrada').first().json.from_email }}",
+        "additionalFields": {
+          "leadStatus": "IN_PROGRESS",
+          "message": "={{ $('Set: Contrato de entrada').first().json.resumen }}"
+        },
+        "options": {}
+      },
+      "id": "ae307813-0d74-5673-85ca-f2fc17f43775",
+      "name": "HubSpot: Actualizar contacto",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        1160,
+        -60
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "resource": "contact",
+        "operation": "upsert",
+        "email": "={{ $('Set: Contrato de entrada').first().json.from_email }}",
+        "additionalFields": {
+          "firstName": "={{ $('Set: Contrato de entrada').first().json.from_name }}",
+          "lifeCycleStage": "lead",
+          "leadStatus": "NEW",
+          "message": "={{ $('Set: Contrato de entrada').first().json.resumen }}"
+        },
+        "options": {}
+      },
+      "id": "623b799d-7944-57f1-9348-fcdce2e8a373",
+      "name": "HubSpot: Crear contacto",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        1160,
+        160
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ ...$('Set: Contrato de entrada').first().json, crm_status: 'ok', crm_accion: 'actualizado', contact_id: String($json.vid || $json.id || ''), crm_contexto: 'Cliente existente. Etapa: ' + ($('HubSpot: Look up contacto').first().json.properties?.lifecyclestage || 'sin dato') + '. Estado: ' + ($('HubSpot: Look up contacto').first().json.properties?.hs_lead_status || 'sin dato') + '.' }) }}",
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "aac7e820-a69e-5218-9ce0-76ed0f2badf0",
+      "name": "Set: Salida CRM (existente)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1400,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ ...$('Set: Contrato de entrada').first().json, crm_status: 'ok', crm_accion: 'creado', contact_id: String($json.vid || $json.id || ''), crm_contexto: 'Cliente nuevo: primera vez que escribe.' }) }}",
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "c4a211a0-1f53-5179-b292-d786d46f1838",
+      "name": "Set: Salida CRM (nuevo)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1400,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({ ...$('Set: Contrato de entrada').first().json, crm_status: 'error', crm_accion: 'ninguna', ruta: 'HUMANO', motivo_escalado: 'El CRM no respondió: ' + String($json.error?.message || $json.error || 'sin detalle').slice(0, 200) }) }}",
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "0ebc215e-3261-5048-a50c-665ef594ea56",
+      "name": "Set: Contingencia CRM",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1400,
+        -270
+      ]
+    }
+  ],
+  "connections": {
+    "HubSpot: Look up contacto": {
+      "main": [
+        [
+          {
+            "node": "Switch: ¿Existe en el CRM?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch: ¿Existe en el CRM?": {
+      "main": [
+        [
+          {
+            "node": "Set: Contingencia CRM",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HubSpot: Actualizar contacto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HubSpot: Crear contacto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot: Actualizar contacto": {
+      "main": [
+        [
+          {
+            "node": "Set: Salida CRM (existente)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set: Contingencia CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot: Crear contacto": {
+      "main": [
+        [
+          {
+            "node": "Set: Salida CRM (nuevo)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set: Contingencia CRM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set: Contrato de entrada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Contrato de entrada": {
+      "main": [
+        [
+          {
+            "node": "IF: ¿Hasta 3 saltos?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF: ¿Hasta 3 saltos?": {
+      "main": [
+        [
+          {
+            "node": "HubSpot: Look up contacto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set: Rechazo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

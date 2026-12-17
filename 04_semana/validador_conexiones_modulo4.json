@@ -1,0 +1,2230 @@
+{
+  "name": "Validador de conexiones · Módulo 4 + Webhook · Cotización dólar y servicios (USD/ARS)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Validador modular de conexiones\nCada módulo prueba **una sola** conexión. Si uno falla, los demás no se enteran.\n\n1. Completá **Set: Mis datos de prueba**.\n2. Asigná la credencial del nodo que querés probar.\n3. **Execute workflow**, elegí la conexión en el formulario y leé el diagnóstico.\n\nTambién podés abrir un módulo y tocar **Execute step**.",
+        "height": 330,
+        "width": 620,
+        "color": 4
+      },
+      "id": "15208ea3-3cb1-44b2-9cff-878a447fff6f",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Validador de conexiones",
+        "formDescription": "Elegí una conexión. El flujo hace una lectura mínima y te devuelve el diagnóstico.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Conexión",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Gemini · modelo de chat"
+                  },
+                  {
+                    "option": "Gemini · embeddings"
+                  },
+                  {
+                    "option": "Gmail"
+                  },
+                  {
+                    "option": "Google Drive"
+                  },
+                  {
+                    "option": "Google Sheets"
+                  },
+                  {
+                    "option": "Google Calendar"
+                  },
+                  {
+                    "option": "HubSpot"
+                  },
+                  {
+                    "option": "Salesforce"
+                  },
+                  {
+                    "option": "Pipedrive"
+                  },
+                  {
+                    "option": "Microsoft Outlook"
+                  },
+                  {
+                    "option": "SMTP (email genérico)"
+                  },
+                  {
+                    "option": "Slack"
+                  },
+                  {
+                    "option": "Telegram"
+                  },
+                  {
+                    "option": "WhatsApp Cloud API"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "3a9c745b-f2f8-40b9-b285-f7cd84d370ee",
+      "name": "Form: ¿Qué conexión probás?",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        64,
+        1008
+      ],
+      "webhookId": "52f7ec8e-e3be-497b-8938-364287f7b43c"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "13a19390-36ba-5b91-98be-9c49863f9f8b",
+              "name": "conexion",
+              "value": "={{ $json['Conexión'] }}",
+              "type": "string"
+            },
+            {
+              "id": "34073654-6f1b-5f2f-96e4-a36ee0675f5d",
+              "name": "mi_email",
+              "value": "juan.enrique.gallardo.flores@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "a2ec4ff2-d82f-58c8-a78d-101c91e5c44b",
+              "name": "sheet_id",
+              "value": "1A7vPt9CFMxIIc6-FPN0RsUZ16_8JUHhK4B2YUXk1t4g",
+              "type": "string"
+            },
+            {
+              "id": "cb0e6324-cc9b-5670-bb28-350ee462d898",
+              "name": "telegram_chat_id",
+              "value": "6361104958",
+              "type": "string"
+            },
+            {
+              "id": "ab44e8d2-0eec-5615-9897-c3d82ed85c6f",
+              "name": "whatsapp_phone_number_id",
+              "value": "PEGAR_PHONE_NUMBER_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e0f612b0-e122-475b-895b-d33dd541078f",
+      "name": "Set: Mis datos de prueba",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        1008
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d89a1f20-3f1c-57a0-9262-3db030bb6e54",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Gemini · modelo de chat",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gemini · modelo de chat"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "f94a0a1e-e9df-57c5-a5a9-a16ff09045b4",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Gemini · embeddings",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gemini · embeddings"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "fe619b70-4430-5717-bce6-7b9c233919db",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Gmail",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Gmail"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0e208ae7-d5f3-5dea-a1e3-18354e1814e0",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Google Drive",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Google Drive"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0b8d8c79-2884-55c7-b1ab-7c07798ed74c",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Google Sheets",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Google Sheets"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "1a2c29fb-80d2-57cc-9bf9-057f4465c97c",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Google Calendar",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Google Calendar"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9cba24aa-3f9e-542b-99d7-6120863f3fe4",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "HubSpot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HubSpot"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "861e4d18-929b-550f-b3d1-fa6f8ba6e0f2",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Salesforce",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Salesforce"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2913d3e2-7921-5cf2-813f-42e665241ad1",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Pipedrive",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pipedrive"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0b79c653-0ea9-57a4-b24a-c7db0983ba22",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Microsoft Outlook",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Microsoft Outlook"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2c61cb24-ec17-50d0-b4c7-e4ef858270fe",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "SMTP (email genérico)",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SMTP (email genérico)"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ced88e9f-2387-533e-bb10-ec962b3ca190",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Slack",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Slack"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b6136833-c89e-5c61-94ac-522282e27716",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "Telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "5fc98e23-a1f0-52e6-a691-cc3ac81c7bd4",
+                    "leftValue": "={{ $json.conexion }}",
+                    "rightValue": "WhatsApp Cloud API",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "WhatsApp Cloud API"
+            }
+          ]
+        },
+        "looseTypeValidation": true,
+        "options": {
+          "fallbackOutput": "extra",
+          "ignoreCase": true,
+          "renameFallbackOutput": "Sin módulo"
+        }
+      },
+      "id": "2044a77f-a58a-417d-aeef-ef59cfee0fa4",
+      "name": "Switch: módulo elegido",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        528,
+        816
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### A · Modelos gratuitos\nCredencial: **Google Gemini(PaLM) Api** con la API key de Google AI Studio.",
+        "height": 580,
+        "width": 620,
+        "color": 4
+      },
+      "id": "ffd591a2-a8e1-488a-afbe-1627a510791d",
+      "name": "Nota 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        896,
+        48
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### B · Google Workspace\nOAuth2. Cloud: botón **Sign in with Google**. Self-hosted: Client ID y Secret propios.",
+        "height": 810,
+        "width": 620,
+        "color": 5
+      },
+      "id": "85933a51-6a61-4233-887d-17cc46f3acfe",
+      "name": "Nota 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        896,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### C · CRM\nHubSpot: OAuth2 o **Service Key** (cambiá *Authentication*). Salesforce: OAuth2 con External Client App. Pipedrive: API token.",
+        "height": 640,
+        "width": 620,
+        "color": 6
+      },
+      "id": "2d394daa-dcc2-431e-8b8c-5677fe9b26d8",
+      "name": "Nota 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        896,
+        1488
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### D · Correo\nOutlook: OAuth2 con app en Microsoft Entra. SMTP: contraseña de aplicación.",
+        "height": 470,
+        "width": 620,
+        "color": 3
+      },
+      "id": "cd969b7e-9b73-4569-99ce-de358316a7cd",
+      "name": "Nota 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        896,
+        2160
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### E · Canales\nSlack: OAuth2 (el redirect exige HTTPS). Telegram: token de BotFather. WhatsApp: token de Meta for Developers.",
+        "height": 640,
+        "width": 620,
+        "color": 4
+      },
+      "id": "fcd756f7-31be-4a9a-a4ee-617d09674951",
+      "name": "Nota 6",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        896,
+        2656
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Respondé únicamente con la palabra: OK"
+      },
+      "id": "24685157-3b7c-4143-a6c5-d8ffd4de2fa0",
+      "name": "Gemini · modelo de chat",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        176
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "maxOutputTokens": 2048,
+          "temperature": 0
+        }
+      },
+      "id": "5c8c27a3-ee53-414c-b744-b6870849eb18",
+      "name": "Gemini 3.1 Flash-Lite",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        320
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "X1ZSlqTdBwM0Ke8y",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googlePalmApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{ \"content\": { \"parts\": [ { \"text\": \"prueba de conexión\" } ] }, \"outputDimensionality\": 768 }",
+        "options": {}
+      },
+      "id": "c29600af-937f-400c-b92d-68a5eedd3e9e",
+      "name": "Gemini · embeddings",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        448
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "X1ZSlqTdBwM0Ke8y",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "label",
+        "limit": 1
+      },
+      "id": "ea1ca990-e2ac-49a4-b768-4bc98cfe55aa",
+      "name": "Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        784
+      ],
+      "alwaysOutputData": true,
+      "webhookId": "b26e6ea9-0c89-4b19-96e7-acef217b663a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AAejkgd5n0VwjRtL",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "limit": 1,
+        "filter": {},
+        "options": {}
+      },
+      "id": "12bcdeb1-3e23-409b-8fd8-579e707aed78",
+      "name": "Google Drive",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        944
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "whZbtIGbq398As6u",
+          "name": "Google Drive account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set: Mis datos de prueba').first().json.sheet_id }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Auditoria"
+        },
+        "options": {}
+      },
+      "id": "7e0e51bc-264e-4a5f-9f12-f6a9895c4b71",
+      "name": "Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        1120
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Qpo3wJhByHQLIe3P",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Set: Mis datos de prueba').first().json.mi_email }}"
+        },
+        "limit": 1,
+        "options": {}
+      },
+      "id": "9d50ab63-de84-48ae-9f19-d4798983cc38",
+      "name": "Google Calendar",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        1120,
+        1296
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "tDu2RWJHSrW49yA3",
+          "name": "Google Calendar account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "appToken",
+        "operation": "search",
+        "limit": 1,
+        "additionalFields": {}
+      },
+      "id": "af6e3ccf-3003-4ca4-bf20-99a8c754c13a",
+      "name": "HubSpot",
+      "type": "n8n-nodes-base.hubspot",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        1616
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "hubspotAppToken": {
+          "id": "e0h5u6FkRMprQmTn",
+          "name": "HubSpot Service Key account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "account",
+        "operation": "getAll",
+        "limit": 1,
+        "options": {}
+      },
+      "id": "58730844-90c0-4bf1-92f2-7f963fd7c0ae",
+      "name": "Salesforce",
+      "type": "n8n-nodes-base.salesforce",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        1792
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "person",
+        "operation": "getAll",
+        "limit": 1,
+        "additionalFields": {}
+      },
+      "id": "3db924fb-4ba2-4586-823a-747f7a86e846",
+      "name": "Pipedrive",
+      "type": "n8n-nodes-base.pipedrive",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        1968
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "pipedriveApi": {
+          "id": "djHapyF4HphscWxW",
+          "name": "Pipedrive account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "folder",
+        "operation": "getAll",
+        "limit": 1,
+        "filters": {},
+        "options": {}
+      },
+      "id": "3966a399-02df-4f93-a05f-cd87f056adc2",
+      "name": "Microsoft Outlook",
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        2288
+      ],
+      "alwaysOutputData": true,
+      "webhookId": "43870af1-684c-4988-8df9-944ac08ce222",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Set: Mis datos de prueba').first().json.mi_email }}",
+        "toEmail": "={{ $('Set: Mis datos de prueba').first().json.mi_email }}",
+        "subject": "Prueba de conexión desde n8n",
+        "emailFormat": "text",
+        "text": "Si leés esto, la credencial SMTP funciona.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "57aa5b76-afd2-46ef-aa7b-0ebb1ef55a25",
+      "name": "SMTP (email genérico)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1120,
+        2464
+      ],
+      "alwaysOutputData": true,
+      "webhookId": "1db6948a-90c9-4565-9e97-772189fd2495",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "resource": "channel",
+        "operation": "getAll",
+        "limit": 1,
+        "filters": {}
+      },
+      "id": "9bb49094-b509-4148-8cad-a2f3c9134dd7",
+      "name": "Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        2784
+      ],
+      "alwaysOutputData": true,
+      "webhookId": "995b6d67-3de5-44bc-9ace-ee5677716a5d",
+      "credentials": {
+        "slackApi": {
+          "id": "vUtBuObqMN5FsamH",
+          "name": "Slack account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Set: Mis datos de prueba').first().json.telegram_chat_id }}",
+        "text": "Conexión de Telegram OK",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ea03bcb2-93b4-43f5-b8f0-7574b061ce3e",
+      "name": "Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        2960
+      ],
+      "alwaysOutputData": true,
+      "webhookId": "f067f5d9-a473-462c-ac6d-b2a9b95fa2a9",
+      "credentials": {
+        "telegramApi": {
+          "id": "qhyKbGysxcAIEg7x",
+          "name": "Telegram account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "url": "=https://graph.facebook.com/v23.0/{{ $('Set: Mis datos de prueba').first().json.whatsapp_phone_number_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "id": "7ecb7b15-a68c-44b2-8406-f1e3d7fe62df",
+      "name": "WhatsApp Cloud API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1120,
+        3136
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "14babcb5-a382-54aa-a15c-a32691884d84",
+              "name": "conexion",
+              "value": "={{ $prevNode.name }}",
+              "type": "string"
+            },
+            {
+              "id": "9a95b71c-ebe0-5ec0-882d-8a15c69f6e4e",
+              "name": "estado",
+              "value": "={{ ($json.error || $json.mi_email !== undefined) ? 'ERROR' : 'OK' }}",
+              "type": "string"
+            },
+            {
+              "id": "34e4c18b-ae48-540b-944a-ec6597309a19",
+              "name": "detalle",
+              "value": "={{ ($json.error || $json.mi_email !== undefined) ? String($json.error?.message || $json.error?.description || $json.error || ($json.mi_email !== undefined ? 'El nodo falló antes de llamar a la API (credencial sin elegir o servidor inaccesible)' : '')).slice(0, 300) : 'La API respondió con la credencial configurada.' }}",
+              "type": "string"
+            },
+            {
+              "id": "eac0b844-d56d-55e2-b37d-5ddb35a692a7",
+              "name": "que_hacer",
+              "value": "={{ (() => { const e = (String($json.error?.message || $json.error?.description || $json.error || ($json.mi_email !== undefined ? 'El nodo falló antes de llamar a la API (credencial sin elegir o servidor inaccesible)' : '')) + ' ' + String($json.error?.description || '')).toLowerCase(); if (!e.trim()) return 'Nada: podés usar esta credencial en tus flujos.'; if (/antes de llamar|sub-node|does not have any credentials|credentials? (is |are )?not|no credentials/.test(e)) return 'Abrí el nodo (o su sub-nodo) y elegí, creá o probá la credencial.'; if (/redirect_uri/.test(e)) return 'La URL de redirección no coincide: copiala de n8n y pegala igual en la app externa.'; if (/invalid_grant|reconnect|expired|refresh/.test(e)) return 'El token venció: abrí la credencial y reconectá la cuenta.'; if (/401|unauthorized|authorization failed|invalid.?(auth|token|key)|api key/.test(e)) return 'Clave o token incorrecto: generá uno nuevo y volvé a conectar.'; if (/403|forbidden|scope|permission|disabled|has not been used/.test(e)) return 'Falta un permiso: revisá los scopes o habilitá la API del servicio.'; if (/404|not found|could not be found/.test(e)) return 'El ID no existe o la cuenta no tiene acceso: revisá Mis datos de prueba.'; if (/429|quota|too many|rate/.test(e)) return 'Cuota agotada: esperá un minuto o cambiá de modelo.'; if (/400|bad request/.test(e)) return 'Dato mal formado: revisá los campos del nodo.'; return 'Leé el detalle y abrí la ejecución para ver la respuesta completa.'; })() }}",
+              "type": "string"
+            },
+            {
+              "id": "11eeb551-68b3-59cd-9c7a-b8d3232478f3",
+              "name": "probado_el",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm:ss') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6d3b5517-8d7e-4265-a0b3-2568a95c8b3d",
+      "name": "Set: Diagnóstico",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1776,
+        1008
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $json.conexion }}: {{ $json.estado }}",
+        "completionMessage": "=Detalle: {{ $json.detalle }}\nQué hacer: {{ $json.que_hacer }}",
+        "options": {}
+      },
+      "id": "7e9051ce-dd45-4ff5-a1f2-9cf1fcf2281d",
+      "name": "Form: Resultado",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        1008
+      ],
+      "webhookId": "ddc754ca-f7a1-4328-afbd-d6afbec9d946"
+    },
+    {
+      "parameters": {
+        "content": "### F · Webhook\n1. **Execute** desde el nodo Webhook.\n2. Abrí la **Test URL** en el navegador agregando `?nombre=Ana`.\n3. Tiene que responder `{\"estado\":\"OK\"}`.\n\nPara la **Production URL**, copiá estos 3 nodos a un flujo nuevo y publicalo: n8n no publica si falta alguna credencial.",
+        "height": 420,
+        "width": 740,
+        "color": 5
+      },
+      "id": "64473090-020e-41ac-9f7e-92995855c199",
+      "name": "Nota 7",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1440
+      ]
+    },
+    {
+      "parameters": {
+        "path": "validador-webhook",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a9f9b305-f7a6-4c07-a5cc-8558efb539d3",
+      "name": "Webhook: prueba de entrada",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        64,
+        1680
+      ],
+      "webhookId": "04a7592a-fa9d-4b96-9b4e-14d8e2684bf8"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "11cac221-352b-5c87-bb64-63e1b51ec0eb",
+              "name": "estado",
+              "value": "OK",
+              "type": "string"
+            },
+            {
+              "id": "3899bf91-ceb0-5f8b-9e2b-fd2b09768d55",
+              "name": "recibido",
+              "value": "={{ $json.query?.nombre || 'sin nombre' }}",
+              "type": "string"
+            },
+            {
+              "id": "5ee32f77-2acd-5460-9777-ada07e6dd815",
+              "name": "modo",
+              "value": "={{ String($json.webhookUrl || '').includes('webhook-test') ? 'test' : 'produccion' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c2f6c55-e028-40ac-99f2-030bf860035e",
+      "name": "Set: Limpiar query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "3b0f9864-4c94-4d87-ab9a-548883784c24",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        1680
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## A · Form · Cotizador de servicios (USD y ARS)\n1. Hacé clic en **Execute** desde **Form: Solicitar cotización** (o abrí la **Test URL**).\n2. Completá el formulario eligiendo servicio, cantidad, descuento y tipo de dólar (si dejás **Valor unitario en USD** vacío, toma el precio sugerido del servicio).\n3. El flujo limpia los datos, consulta **DolarApi** en tiempo real, calcula el total en **USD** y **ARS** y muestra la cotización final en pantalla.\n\nNo requiere credenciales: podés activarlo directo para compartir la **Production URL**.",
+        "height": 480,
+        "width": 1260,
+        "color": 6
+      },
+      "id": "1fcca937-ffe2-48da-90dd-3a560565e252",
+      "name": "Nota · Form Cotizador",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        1936
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Cotizador de servicios · USD y ARS",
+        "formDescription": "Completá los datos para calcular tu presupuesto actualizado en dólares y pesos argentinos.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre del cliente",
+              "placeholder": "Ana",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Servicio",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Consultoría y Automatización IA (USD 500)"
+                  },
+                  {
+                    "option": "Desarrollo de Flujo n8n (USD 350)"
+                  },
+                  {
+                    "option": "Dashboard BI / Analytics (USD 600)"
+                  },
+                  {
+                    "option": "Auditoría Técnica (USD 250)"
+                  },
+                  {
+                    "option": "Otro servicio"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Valor unitario en USD",
+              "fieldType": "number",
+              "placeholder": "Opcional si elegiste un servicio con precio"
+            },
+            {
+              "fieldLabel": "Cantidad",
+              "fieldType": "number",
+              "placeholder": "1"
+            },
+            {
+              "fieldLabel": "Descuento (%)",
+              "fieldType": "number",
+              "placeholder": "0"
+            },
+            {
+              "fieldLabel": "Tipo de dólar",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "blue"
+                  },
+                  {
+                    "option": "oficial"
+                  },
+                  {
+                    "option": "bolsa"
+                  },
+                  {
+                    "option": "contadoconliqui"
+                  },
+                  {
+                    "option": "tarjeta"
+                  },
+                  {
+                    "option": "mayorista"
+                  },
+                  {
+                    "option": "cripto"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "appendAttribution": false,
+          "buttonLabel": "Calcular cotización"
+        }
+      },
+      "id": "e2816e51-24ef-4149-a696-3efc441ab1cb",
+      "name": "Form: Solicitar cotización",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -416,
+        2240
+      ],
+      "webhookId": "82786838-f9fb-453a-8102-dc31486f2ee7"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8dae187f-b934-4d5f-9aa8-6eb9fec77207",
+              "name": "cliente_nombre",
+              "value": "={{ String($json['Nombre del cliente'] || 'Cliente').trim().slice(0, 80) }}",
+              "type": "string"
+            },
+            {
+              "id": "919ab8aa-fd9c-4281-9a1b-82111e80627d",
+              "name": "servicio",
+              "value": "={{ String($json['Servicio'] || 'Consultoría y Automatización').replace(/\\s*\\(USD\\s*\\d+\\)\\s*$/i, '').trim().slice(0, 120) }}",
+              "type": "string"
+            },
+            {
+              "id": "cce49581-90e0-45ca-8f83-effc3414afaa",
+              "name": "precio_unitario_usd",
+              "value": "={{ (() => { const custom = Number($json['Valor unitario en USD']); if (!Number.isNaN(custom) && custom > 0) return custom; const precios = { 'Consultoría y Automatización IA (USD 500)': 500, 'Desarrollo de Flujo n8n (USD 350)': 350, 'Dashboard BI / Analytics (USD 600)': 600, 'Auditoría Técnica (USD 250)': 250 }; return precios[$json['Servicio']] || 500; })() }}",
+              "type": "number"
+            },
+            {
+              "id": "d457146b-ffef-4c90-9099-62b14ae4288e",
+              "name": "cantidad",
+              "value": "={{ Math.max(1, Number($json['Cantidad']) || 1) }}",
+              "type": "number"
+            },
+            {
+              "id": "050cb59b-318a-4117-9fb7-987a54daf98a",
+              "name": "descuento_pct",
+              "value": "={{ Math.min(100, Math.max(0, Number($json['Descuento (%)']) || 0)) }}",
+              "type": "number"
+            },
+            {
+              "id": "3d43a00d-03df-4f01-ac88-60b1d8eec8a2",
+              "name": "tipo_dolar",
+              "value": "={{ ['oficial', 'blue', 'bolsa', 'contadoconliqui', 'tarjeta', 'mayorista', 'cripto'].includes(String($json['Tipo de dólar'] || 'blue').trim().toLowerCase()) ? String($json['Tipo de dólar'] || 'blue').trim().toLowerCase() : 'blue' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "40a46e28-5a64-4ec5-86a0-68ccad714717",
+      "name": "Set: Limpiar datos del form",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -176,
+        2240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://dolarapi.com/v1/dolares/{{ $json.tipo_dolar }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "ed62d9aa-bc73-463e-87c3-cccd10e1fe8a",
+      "name": "HTTP Request: DolarApi (Form)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        64,
+        2240
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "97e28c77-6b9a-47e2-bc33-74d58413a9f3",
+              "name": "estado",
+              "value": "OK",
+              "type": "string"
+            },
+            {
+              "id": "6e1a55ab-d892-4b8e-b757-76573a5452c6",
+              "name": "cliente",
+              "value": "={{ $('Set: Limpiar datos del form').first().json.cliente_nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "cdeaa52b-6337-4b58-ab93-4acc44dc378e",
+              "name": "servicio",
+              "value": "={{ $('Set: Limpiar datos del form').first().json.servicio }}",
+              "type": "string"
+            },
+            {
+              "id": "8af5c2bd-2757-4619-9ede-74615fc721b9",
+              "name": "cantidad",
+              "value": "={{ $('Set: Limpiar datos del form').first().json.cantidad }}",
+              "type": "number"
+            },
+            {
+              "id": "0eba13ac-a98d-4bad-b223-1653ddb30ac6",
+              "name": "precio_unitario_usd",
+              "value": "={{ $('Set: Limpiar datos del form').first().json.precio_unitario_usd }}",
+              "type": "number"
+            },
+            {
+              "id": "8bb8339d-644c-45c1-ba8a-cfb97f9b980e",
+              "name": "descuento_pct",
+              "value": "={{ $('Set: Limpiar datos del form').first().json.descuento_pct }}",
+              "type": "number"
+            },
+            {
+              "id": "b37cc2ea-5a37-43e8-93b7-d712e85a96dd",
+              "name": "tipo_dolar",
+              "value": "={{ String($json.nombre || $('Set: Limpiar datos del form').first().json.tipo_dolar).trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "de513ba8-b6fb-4bc9-92bd-c0fa1a7e60fc",
+              "name": "cotizacion_venta_ars",
+              "value": "={{ Number($json.venta || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "948a25e4-bf4e-46a0-9e05-bf64360bd0ec",
+              "name": "total_usd",
+              "value": "={{ (() => { const q = $('Set: Limpiar datos del form').first().json; return Number((q.precio_unitario_usd * q.cantidad * (1 - q.descuento_pct / 100)).toFixed(2)); })() }}",
+              "type": "number"
+            },
+            {
+              "id": "316dae23-30c6-458a-809d-f0c3c97c0738",
+              "name": "total_ars",
+              "value": "={{ (() => { const q = $('Set: Limpiar datos del form').first().json; const usd = q.precio_unitario_usd * q.cantidad * (1 - q.descuento_pct / 100); return Number((usd * Number($json.venta || 0)).toFixed(2)); })() }}",
+              "type": "number"
+            },
+            {
+              "id": "f403212a-b3ef-4e57-9034-ea564f4a661f",
+              "name": "titulo_pantalla",
+              "value": "={{ 'Cotización lista para ' + $('Set: Limpiar datos del form').first().json.cliente_nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "266d180f-9ccc-43cd-8ba8-91e64e0f7b00",
+              "name": "mensaje_pantalla",
+              "value": "={{ (() => { const q = $('Set: Limpiar datos del form').first().json; const usd = Number((q.precio_unitario_usd * q.cantidad * (1 - q.descuento_pct / 100)).toFixed(2)); const tc = Number($json.venta || 0); const ars = Number((usd * tc).toFixed(2)); const nombreDolar = String($json.nombre || q.tipo_dolar).trim(); return 'Servicio: ' + q.servicio + ' (x' + q.cantidad + ')\\nDescuento aplicado: ' + q.descuento_pct + '%\\n\\nTotal en dólares: USD ' + usd.toLocaleString('es-AR') + '\\nTotal en pesos argentinos: ARS $' + ars.toLocaleString('es-AR') + '\\n\\nReferencia: Dólar ' + nombreDolar + ' (venta $' + tc.toLocaleString('es-AR') + ').'; })() }}",
+              "type": "string"
+            },
+            {
+              "id": "799aef8b-f960-4925-a18e-5924d673e462",
+              "name": "fecha_cotizacion",
+              "value": "={{ String($json.fechaActualizacion || '') }}",
+              "type": "string"
+            },
+            {
+              "id": "2bf14cbb-29ee-48b1-a749-670c1426954a",
+              "name": "generado_en",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm:ss') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ce176717-d14f-4fb9-8265-70b37aae4a72",
+      "name": "Set: Calcular cotización (Form)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        2240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "={{ $json.titulo_pantalla }}",
+        "completionMessage": "={{ $json.mensaje_pantalla }}",
+        "options": {}
+      },
+      "id": "760e1943-cc9d-43c2-b295-f48db9ceec02",
+      "name": "Form: Mostrar cotización",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 1,
+      "position": [
+        544,
+        2240
+      ],
+      "webhookId": "8cda5450-d22c-494f-9c3a-b7ee9400d1af"
+    },
+    {
+      "parameters": {
+        "content": "## B · Webhook · Cotización del dólar\n1. Hacé clic en **Execute** desde el nodo **Webhook: consultar dólar**.\n2. Abrí la **Test URL** en el navegador agregando `?tipo=blue` (también acepta `oficial`, `bolsa`, `contadoconliqui`, `tarjeta`, `mayorista` o `cripto`).\n3. Tiene que responder un JSON limpio con `{\"estado\":\"OK\", \"compra\":..., \"venta\":..., \"spread\":...}`.\n\nNo requiere credenciales: podés activarlo directo para usar la **Production URL**.",
+        "height": 460,
+        "width": 1260,
+        "color": 5
+      },
+      "id": "bc7cec41-7d60-4ed8-8d5a-c3d3aaabdc71",
+      "name": "Nota · Webhook Dólar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        2496
+      ]
+    },
+    {
+      "parameters": {
+        "path": "cotizacion-dolar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "f7a9b2eb-7a53-483c-9c5d-5b96d9aa56ce",
+      "name": "Webhook: consultar dólar",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        2784
+      ],
+      "webhookId": "0d10cb00-e8f9-45a8-a904-ebbb86564681"
+    },
+    {
+      "parameters": {
+        "url": "=https://dolarapi.com/v1/dolares/{{ $json.tipo }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "a694fa2b-7ff2-4cd3-a02a-0de48abcf0ef",
+      "name": "HTTP Request: DolarApi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        64,
+        2784
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "75ca2a11-2b35-482c-9647-4ba573e5823c",
+              "name": "estado",
+              "value": "OK",
+              "type": "string"
+            },
+            {
+              "id": "c94ce5e9-a8c4-4966-b87b-8fa1e5ddde23",
+              "name": "moneda",
+              "value": "={{ String($json.moneda || 'USD') }}",
+              "type": "string"
+            },
+            {
+              "id": "c2b25009-4280-4a3e-8f75-388f398240cb",
+              "name": "tipo",
+              "value": "={{ String($json.casa || $('Set: Limpiar query1').first().json.tipo) }}",
+              "type": "string"
+            },
+            {
+              "id": "293dbf4b-b22f-4e2b-bef8-78d14e31ea0a",
+              "name": "nombre",
+              "value": "={{ String($json.nombre || '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "1ab29534-2c3b-4d97-a0c7-c777ebe2b536",
+              "name": "compra",
+              "value": "={{ Number($json.compra || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "0d29e87e-e56c-4a11-843d-03c94001b67c",
+              "name": "venta",
+              "value": "={{ Number($json.venta || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "713540b8-4eeb-4f89-8207-72b2fc5364bb",
+              "name": "spread",
+              "value": "={{ Number((Number($json.venta || 0) - Number($json.compra || 0)).toFixed(2)) }}",
+              "type": "number"
+            },
+            {
+              "id": "4f87357b-3e38-4b7d-955c-e1d2332668ee",
+              "name": "fecha_actualizacion",
+              "value": "={{ String($json.fechaActualizacion || '') }}",
+              "type": "string"
+            },
+            {
+              "id": "a292efbd-ab16-4ab6-8fcc-8acb7e641fb2",
+              "name": "consultado_en",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm:ss') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "453c54a1-2e09-4163-b764-f27a918f2eab",
+      "name": "Set: Limpiar cotización",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        2784
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## C · Webhook · Cotizar servicio en USD y ARS (API)\n1. Hacé clic en **Execute** desde el nodo **Webhook: cotizar servicio**.\n2. Abrí la **Test URL** en el navegador agregando:\n   `?nombre=Ana&servicio=Automatizacion%20IA&precio_usd=500&cantidad=1&descuento_pct=0&tipo=blue`\n3. Devuelve el presupuesto limpio en JSON en **USD** y **ARS**.\n\nTip: si querés enviar un JSON por **POST** (Postman/curl), cambiá el método del Webhook a `POST`: el nodo **Set** ya lee tanto `query` como `body`.",
+        "height": 480,
+        "width": 1260,
+        "color": 4
+      },
+      "id": "4c3d833b-72f9-4ef9-9098-bd693b6a2c9d",
+      "name": "Nota · Cotizar Servicio",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        3040
+      ]
+    },
+    {
+      "parameters": {
+        "path": "cotizar-servicio",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ee132598-0be6-40ce-b30c-bbcd6e38f549",
+      "name": "Webhook: cotizar servicio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -416,
+        3344
+      ],
+      "webhookId": "91a92c5c-67b2-44a2-ada8-89d0aee84f40"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0feb0dd4-b83e-4ded-ae02-3d5aa0cd8f0d",
+              "name": "cliente_nombre",
+              "value": "={{ String($json.body?.nombre || $json.query?.nombre || 'Cliente').trim().slice(0, 80) }}",
+              "type": "string"
+            },
+            {
+              "id": "bebca762-7ef9-4872-b90b-46f55a21fd9a",
+              "name": "servicio",
+              "value": "={{ String($json.body?.servicio || $json.query?.servicio || 'Consultoría y Automatización').trim().slice(0, 120) }}",
+              "type": "string"
+            },
+            {
+              "id": "2b31839d-c667-4f62-8ad8-260ecefbeb92",
+              "name": "precio_unitario_usd",
+              "value": "={{ Math.max(0, Number($json.body?.precio_usd ?? $json.query?.precio_usd ?? 500) || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "cab71aec-6bb2-4b5c-ad1e-c813dae60de9",
+              "name": "cantidad",
+              "value": "={{ Math.max(1, Number($json.body?.cantidad ?? $json.query?.cantidad ?? 1) || 1) }}",
+              "type": "number"
+            },
+            {
+              "id": "f4a76227-8fcf-4ea3-bfe0-628eb6ef019f",
+              "name": "descuento_pct",
+              "value": "={{ Math.min(100, Math.max(0, Number($json.body?.descuento_pct ?? $json.query?.descuento_pct ?? 0) || 0)) }}",
+              "type": "number"
+            },
+            {
+              "id": "e463239b-30bb-4441-b3e5-64c3f94b26ad",
+              "name": "tipo_dolar",
+              "value": "={{ ['oficial', 'blue', 'bolsa', 'contadoconliqui', 'tarjeta', 'mayorista', 'cripto'].includes(String($json.body?.tipo || $json.query?.tipo || 'blue').trim().toLowerCase()) ? String($json.body?.tipo || $json.query?.tipo || 'blue').trim().toLowerCase() : 'blue' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "36ccb3f4-ba6d-4419-971f-ed8ed628d96e",
+      "name": "Set: Limpiar consulta de servicio",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -176,
+        3344
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://dolarapi.com/v1/dolares/{{ $json.tipo_dolar }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "id": "0b2352a8-769b-4caa-8c24-6eddcd918259",
+      "name": "HTTP Request: DolarApi (servicio)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        64,
+        3344
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "30c25e9e-5b05-4faf-a93b-e867fd877cd8",
+              "name": "estado",
+              "value": "OK",
+              "type": "string"
+            },
+            {
+              "id": "21b70c30-b967-4579-b49c-4e76059764ff",
+              "name": "cliente",
+              "value": "={{ $('Set: Limpiar consulta de servicio').first().json.cliente_nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "b711c63c-a324-4efa-b8b5-33b825c4dd81",
+              "name": "servicio",
+              "value": "={{ $('Set: Limpiar consulta de servicio').first().json.servicio }}",
+              "type": "string"
+            },
+            {
+              "id": "686f7e04-ef3e-4b5c-8189-1af43983e9a6",
+              "name": "cantidad",
+              "value": "={{ $('Set: Limpiar consulta de servicio').first().json.cantidad }}",
+              "type": "number"
+            },
+            {
+              "id": "9d8ab421-888b-4313-9c25-3a522fe63b89",
+              "name": "precio_unitario_usd",
+              "value": "={{ $('Set: Limpiar consulta de servicio').first().json.precio_unitario_usd }}",
+              "type": "number"
+            },
+            {
+              "id": "f7b1d771-d39a-4067-a5ae-4c95d9a51563",
+              "name": "descuento_pct",
+              "value": "={{ $('Set: Limpiar consulta de servicio').first().json.descuento_pct }}",
+              "type": "number"
+            },
+            {
+              "id": "a0299a69-3703-402c-be79-259f6a54f54f",
+              "name": "tipo_dolar",
+              "value": "={{ String($json.nombre || $('Set: Limpiar consulta de servicio').first().json.tipo_dolar).trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "09b8d24c-208e-474a-b0b5-0feef62d36ce",
+              "name": "cotizacion_venta_ars",
+              "value": "={{ Number($json.venta || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "cd1817ee-698c-46f7-a3b8-f7e815e9454e",
+              "name": "total_usd",
+              "value": "={{ (() => { const q = $('Set: Limpiar consulta de servicio').first().json; return Number((q.precio_unitario_usd * q.cantidad * (1 - q.descuento_pct / 100)).toFixed(2)); })() }}",
+              "type": "number"
+            },
+            {
+              "id": "ce4da932-2412-4d52-93c1-38f07dd8e0d3",
+              "name": "total_ars",
+              "value": "={{ (() => { const q = $('Set: Limpiar consulta de servicio').first().json; const usd = q.precio_unitario_usd * q.cantidad * (1 - q.descuento_pct / 100); return Number((usd * Number($json.venta || 0)).toFixed(2)); })() }}",
+              "type": "number"
+            },
+            {
+              "id": "79ce75f5-ea70-4862-9dee-2ee292808f17",
+              "name": "resumen",
+              "value": "={{ (() => { const q = $('Set: Limpiar consulta de servicio').first().json; const usd = Number((q.precio_unitario_usd * q.cantidad * (1 - q.descuento_pct / 100)).toFixed(2)); const tc = Number($json.venta || 0); const ars = Number((usd * tc).toFixed(2)); return 'Hola ' + q.cliente_nombre + ', la cotización por ' + q.servicio + ' es de USD ' + usd.toLocaleString('es-AR') + ' o ARS $' + ars.toLocaleString('es-AR') + ' (Dólar ' + String($json.nombre || q.tipo_dolar) + ' venta: $' + tc.toLocaleString('es-AR') + ').'; })() }}",
+              "type": "string"
+            },
+            {
+              "id": "05678e5b-f98f-4ed9-8311-5d6a12ef721e",
+              "name": "fecha_cotizacion",
+              "value": "={{ String($json.fechaActualizacion || '') }}",
+              "type": "string"
+            },
+            {
+              "id": "b64840d8-c1e9-4629-bc6d-4b66926cda35",
+              "name": "generado_en",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm:ss') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9f2db713-0c29-47d1-9812-55a788307629",
+      "name": "Set: Calcular presupuesto USD y ARS",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        304,
+        3344
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "e119d5f9-2c72-420a-946a-b432ad385f34",
+      "name": "Respond to Webhook (servicio)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        3344
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b448dd36-a067-48ed-880b-05c5ebdcb7ae",
+              "name": "tipo",
+              "value": "={{ ['oficial', 'blue', 'bolsa', 'contadoconliqui', 'tarjeta', 'mayorista', 'cripto'].includes(String($json.query?.tipo || 'blue').trim().toLowerCase()) ? String($json.query?.tipo || 'blue').trim().toLowerCase() : 'blue' }}",
+              "type": "string"
+            },
+            {
+              "id": "c00c953c-3d8b-47b7-a881-8b4eb8fd6122",
+              "name": "tipo_recibido",
+              "value": "={{ String($json.query?.tipo || '(default: blue)').trim().slice(0, 40) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "32bbad10-9b93-4e8c-8d90-e9cc5255faae",
+      "name": "Set: Limpiar query1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -176,
+        2784
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "ef3ba684-71bd-4704-a940-1b183fafd373",
+      "name": "Respond to Webhook1",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        544,
+        2784
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Form: ¿Qué conexión probás?": {
+      "main": [
+        [
+          {
+            "node": "Set: Mis datos de prueba",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Mis datos de prueba": {
+      "main": [
+        [
+          {
+            "node": "Switch: módulo elegido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini 3.1 Flash-Lite": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Gemini · modelo de chat",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch: módulo elegido": {
+      "main": [
+        [
+          {
+            "node": "Gemini · modelo de chat",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gemini · embeddings",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Salesforce",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pipedrive",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Microsoft Outlook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "SMTP (email genérico)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Slack",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WhatsApp Cloud API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini · modelo de chat": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini · embeddings": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Calendar": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Salesforce": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pipedrive": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Microsoft Outlook": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SMTP (email genérico)": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Slack": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Cloud API": {
+      "main": [
+        [
+          {
+            "node": "Set: Diagnóstico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Diagnóstico": {
+      "main": [
+        [
+          {
+            "node": "Form: Resultado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: prueba de entrada": {
+      "main": [
+        [
+          {
+            "node": "Set: Limpiar query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Limpiar query": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Form: Solicitar cotización": {
+      "main": [
+        [
+          {
+            "node": "Set: Limpiar datos del form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Limpiar datos del form": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request: DolarApi (Form)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request: DolarApi (Form)": {
+      "main": [
+        [
+          {
+            "node": "Set: Calcular cotización (Form)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Calcular cotización (Form)": {
+      "main": [
+        [
+          {
+            "node": "Form: Mostrar cotización",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: consultar dólar": {
+      "main": [
+        [
+          {
+            "node": "Set: Limpiar query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request: DolarApi": {
+      "main": [
+        [
+          {
+            "node": "Set: Limpiar cotización",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Limpiar cotización": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: cotizar servicio": {
+      "main": [
+        [
+          {
+            "node": "Set: Limpiar consulta de servicio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Limpiar consulta de servicio": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request: DolarApi (servicio)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request: DolarApi (servicio)": {
+      "main": [
+        [
+          {
+            "node": "Set: Calcular presupuesto USD y ARS",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Calcular presupuesto USD y ARS": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook (servicio)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set: Limpiar query1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request: DolarApi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "aaa7fa63-d8c2-4baf-9229-0a698b6826f9",
+  "meta": {
+    "instanceId": "d9e613c06e6be0ac20d438c9d609446f62bd170420c03ff08dd5308275c10288"
+  },
+  "nodeGroups": [],
+  "id": "gRa7w5uitxNFwgcX",
+  "tags": []
+}
